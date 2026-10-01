@@ -1,5 +1,5 @@
 import type { Client, Concept, Fee, Variable } from '@/payload-types'
-import { Document, Page, StyleSheet, Text, View } from '@react-pdf/renderer'
+import { Document, Image, Page, StyleSheet, Text, View } from '@react-pdf/renderer'
 
 // Estilos para el PDF del comprobante
 const styles = StyleSheet.create({
@@ -135,6 +135,19 @@ const styles = StyleSheet.create({
     width: '40%',
     alignItems: 'center',
   },
+  signatureImageSlot: {
+    width: '100%',
+    height: 68,
+    marginBottom: -2,
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+  },
+  signatureImage: {
+    width: '100%',
+    height: 68,
+    objectFit: 'contain',
+    objectPosition: 'center bottom',
+  },
   signatureLine: {
     width: '100%',
     borderTop: '1pt solid #000',
@@ -197,6 +210,9 @@ export function ComprobantePDF({ fee, globals, previousFees }: Props) {
     if (!method) return 'no especificado'
     return method === 'cash' ? 'efectivo' : 'transferencia bancaria'
   }
+
+  const signatureSrc =
+    typeof window !== 'undefined' ? `${window.location.origin}/firma.png` : undefined
 
   return (
     <Document>
@@ -340,10 +356,14 @@ export function ComprobantePDF({ fee, globals, previousFees }: Props) {
         {/* Sección de firmas */}
         <View style={styles.signatureSection}>
           <View style={styles.signatureBox}>
+            <View style={styles.signatureImageSlot} />
             <View style={styles.signatureLine} />
             <Text style={styles.signatureLabel}>Firma del Cliente</Text>
           </View>
           <View style={styles.signatureBox}>
+            <View style={styles.signatureImageSlot}>
+              {signatureSrc ? <Image src={signatureSrc} style={styles.signatureImage} /> : null}
+            </View>
             <View style={styles.signatureLine} />
             <Text style={styles.signatureLabel}>Firma Leandro López</Text>
           </View>
